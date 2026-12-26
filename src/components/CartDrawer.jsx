@@ -1,15 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Minus, Plus, ShieldCheck, ShoppingBag, Tag, Trash2, X } from 'lucide-react';
 import { formatPrice } from '../data/catalog';
 
-const PAYMENT_METHODS = [
-  { id: 'card', label: 'Visa / Mastercard' },
-  { id: 'birbank', label: 'BirBank' },
-  { id: 'm10', label: 'm10' },
-];
+
 
 export default function CartDrawer({
   cart,
+  paymentOptions={manual:true,epoint:false},
   currency,
   balance,
   onClose,
@@ -21,7 +18,9 @@ export default function CartDrawer({
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState('');
   const [promoMsg, setPromoMsg] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('card');
+  const [paymentMethod, setPaymentMethod] = useState(paymentOptions.manual?'whatsapp':'epoint');
+  const paymentMethods=[...(paymentOptions.manual?[{id:'whatsapp',label:'WhatsApp · köçürmə'}]:[]),...(paymentOptions.epoint?[{id:'epoint',label:'Bank kartı (Epoint)'}]:[])];
+  useEffect(()=>{if(!paymentMethods.some(m=>m.id===paymentMethod))setPaymentMethod(paymentMethods[0]?.id||'');},[paymentOptions.manual,paymentOptions.epoint]);
   const [checkoutError, setCheckoutError] = useState('');
 
   const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
@@ -43,6 +42,7 @@ export default function CartDrawer({
 
   const handleConfirm = () => {
     if (cart.length === 0) return;
+    if(!paymentMethods.some(m=>m.id===paymentMethod)){setCheckoutError('Hazırda ödəniş üsulu mövcud deyil.');return;}
     if (paymentMethod === 'balance' && balance < finalTotal) {
       setCheckoutError('Balansınız kifayət deyil. Zəhmət olmasa balansı artırın və ya kart seçin.');
       return;
@@ -176,7 +176,7 @@ export default function CartDrawer({
             )}
 
             <div>
-              <p style={{color:"var(--text-secondary)",fontSize:12}}>Hazırda onlayn ödəniş aktiv deyil. Sifarişiniz ödəniş gözləyən kimi qeydə alınacaq.</p>
+              <p style={{color:"var(--text-secondary)",fontSize:12}}>Sifariş qeydə alındıqdan sonra seçdiyiniz üsulla ödəniş edin. Çatdırılma yalnız ödəniş təsdiqindən sonra başlayır.</p>
               <div className="form-label" style={{ marginBottom: 6 }}>
                 <span>Ödəniş üsulu</span>
                 {paymentMethod === 'balance' && (
@@ -184,7 +184,7 @@ export default function CartDrawer({
                 )}
               </div>
               <div className="payment-methods-grid">
-                {PAYMENT_METHODS.map((pm) => (
+                {paymentMethods.map((pm) => (
                   <button
                     key={pm.id}
                     type="button"
@@ -203,13 +203,7 @@ export default function CartDrawer({
             {checkoutError && (
               <div style={{ fontSize: 12.5, color: 'var(--accent-danger)', fontWeight: 600 }}>
                 {checkoutError}{' '}
-                <button
-                  type="button"
-                  onClick={onOpenTopUp}
-                  style={{ textDecoration: 'underline', color: 'var(--accent-primary)', fontWeight: 700 }}
-                >
-                  Balans artır
-                </button>
+                
               </div>
             )}
 
@@ -228,7 +222,7 @@ export default function CartDrawer({
 
             <button type="button" id="checkout-confirm-btn" className="btn-primary" onClick={handleConfirm}>
               <ShieldCheck size={17} />
-              Sifariş göndər
+              Sifarişi yarat
               <Check size={16} />
             </button>
           </div>

@@ -1,6 +1,6 @@
 import { Lock, Mail, Phone, ShieldCheck, Verified } from 'lucide-react';
 
-export default function Footer({ onOpenInfo, onSelectCategory, onOpenWallet }) {
+export default function Footer({ onOpenInfo, onSelectCategory, onOpenWallet, paymentOptions }) {
   return (
     <footer className="site-footer">
       <div className="container">
@@ -102,7 +102,7 @@ export default function Footer({ onOpenInfo, onSelectCategory, onOpenWallet }) {
             <ul className="footer-links">
               <li className="footer-link" style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
                 <Phone size={14} color="var(--accent-primary)" />
-                <span className="mono">+994 10 218 14 34</span>
+                <span className="mono">+994 50 306 87 00</span>
               </li>
               <li className="footer-link" style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
                 <Mail size={14} color="var(--accent-primary)" />
@@ -125,10 +125,8 @@ export default function Footer({ onOpenInfo, onSelectCategory, onOpenWallet }) {
         <div className="footer-bottom">
           <span>© 2026 PinAz Store. Bütün hüquqlar qorunur.</span>
           <div className="payment-pills">
-            <span className="payment-pill">Visa</span>
-            <span className="payment-pill">Mastercard</span>
-            <span className="payment-pill">BirBank</span>
-            <span className="payment-pill">m10</span>
+            {paymentOptions?.manual && <span className="payment-pill">WhatsApp · köçürmə</span>}
+            {paymentOptions?.epoint && <span className="payment-pill">Bank kartı · Epoint</span>}
           </div>
         </div>
       </div>

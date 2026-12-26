@@ -6,6 +6,8 @@ const TOPUP_PRESETS = [5, 10, 25, 50, 100];
 
 export default function WalletOrdersModal({
   initialTab = 'wallet',
+  paymentOptions={manual:true,whatsapp:'',epoint:false},
+  paymentBusy=false,onPay,
   currency,
   balance,
   orders,
@@ -21,6 +23,12 @@ export default function WalletOrdersModal({
 
   const favoriteProducts = PRODUCTS.filter((p) => favorites.includes(p.id));
 
+  const whatsappUrl=order=>{
+    const phone=String(paymentOptions.whatsapp||'').replace(/\D/g,'');
+    if(!phone)return null;
+    const lines=['Salam, PinAz sifarişi üçün ödəniş etmək istəyirəm.','Sifariş: '+order.id,'Məbləğ: '+Number(order.total).toFixed(2)+' AZN',...order.items.map(i=>i.title+' — '+i.subtitle+' × '+i.quantity)];
+    return 'https://wa.me/'+phone+'?text='+encodeURIComponent(lines.join('\n'));
+  };
   const handleCopy = (code) => {
     navigator.clipboard?.writeText(code);
     setCopiedKey(code);
@@ -180,6 +188,17 @@ export default function WalletOrdersModal({
                       </div>
                     </div>
 
+                    {order.status==='pending'&&(
+                      <div style={{background:'var(--bg-subtle)',border:'1px solid var(--border-subtle)',padding:12,borderRadius:10,display:'flex',gap:8,flexDirection:'column'}}>
+                        <strong>Ödənişi tamamlayın</strong>
+                        {order.paymentMethod==='epoint'?
+                          <button className="btn-primary" type="button" disabled={paymentBusy||!paymentOptions.epoint} onClick={()=>onPay(order.id)}>{paymentBusy?'Keçid hazırlanır...':'Bank kartı ilə ödə'}</button>:
+                          whatsappUrl(order)?<a className="btn-primary" target="_blank" rel="noopener noreferrer" href={whatsappUrl(order)}>WhatsApp-da ödəniş məlumatını göndər</a>:
+                          <span style={{color:'var(--text-secondary)',fontSize:13}}>WhatsApp nömrəsi hələ təyin edilməyib. Sifariş ID-ni saxlayın və mağaza ilə əlaqə saxlayın.</span>}
+                        <small style={{color:'var(--text-secondary)'}}>WhatsApp-da sifariş məlumatı hazır mətndə açılır. Ödənişiniz təsdiqlənəndən sonra çatdırılma başlayacaq.</small>
+                      </div>
+                    )}
+                    {order.status==='processing' && <p style={{margin:0,color:'var(--text-secondary)'}}>Ödəniş təsdiqləndi. Çatdırılma hazırlanır, status avtomatik yenilənəcək.</p>}
                     {order.note && <p style={{ margin: 0, color: "var(--text-secondary)" }}>{order.note}</p>}
                     {order.items.map((item, idx) => (
                       <div

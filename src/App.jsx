@@ -39,6 +39,8 @@ export default function App() {
   const [balance] = useState(0);
   const [cart, setCart] = useState(() => readStorage(STORAGE_KEYS.cart, []));
   const [orders, setOrders] = useState(() => []);
+  const [paymentOptions,setPaymentOptions]=useState({manual:false,whatsapp:'',epoint:false});
+  const [paymentBusy,setPaymentBusy]=useState(false);
   const [favorites, setFavorites] = useState(() =>
     readStorage(STORAGE_KEYS.favorites, ['pubg-mobile-uc', 'valorant-vp'])
   );
@@ -47,15 +49,17 @@ export default function App() {
   const [activeProduct, setActiveProduct] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [walletTab, setWalletTab] = useState(null);
+  const [walletTab, setWalletTab] = useState(() => new URLSearchParams(window.location.search).has('payment')?'orders':null);
   const [infoSection, setInfoSection] = useState(null);
   const [toasts, setToasts] = useState([]);
   const submitting = useRef(false);
   useEffect(() => {
-    const refresh = () => requestStore('my-orders', { token: getCustomerToken() }).then(data => setOrders(data.orders)).catch(() => {});
+    let active=true, running=false;
+    const refresh = async () => { if(running)return;running=true;try{const data=await requestStore('my-orders',{token:getCustomerToken()},40000);if(active){setOrders(data.orders);if(data.payment)setPaymentOptions(data.payment);}}catch{}finally{running=false;}};
+    requestStore('payment-options').then(data=>{if(active)setPaymentOptions(data)}).catch(()=>{});
     refresh();
-    const timer = setInterval(refresh, 20000);
-    return () => clearInterval(timer);
+    const timer = setInterval(refresh, 30000);
+    return () => {active=false;clearInterval(timer);};
   }, []);
 
   useEffect(() => {
@@ -76,7 +80,7 @@ export default function App() {
   }, [cart]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders));
+    localStorage.removeItem(STORAGE_KEYS.orders);
   }, [orders]);
 
   useEffect(() => {
@@ -167,32 +171,20 @@ export default function App() {
       setCart([]);
       setCartOpen(false);
       setWalletTab('orders');
-      notify('Sifariş qeydə alındı! '+newOrder.id+' · Ödəniş gözlənilir.');
+      notify('Sifariş qeydə alındı! '+newOrder.id+' · Ödəniş üsulunu tamamlayın.');
     } catch(e) {
       notify(e.message || 'Sifariş alınmadı. Yenidən yoxlayın.');
     } finally { submitting.current = false; }
   };
 
-  const handleInstantBuy = (product, pkg, quantity, target) => {
-    const total = pkg.price * quantity;
-    const useBalance = false;
-    createCompletedOrder({
-      items: [
-        {
-          cartKey: `${product.id}_${pkg.id}`,
-          productId: product.id,
-          packageId: pkg.id,
-          title: product.name,
-          subtitle: pkg.label,
-          unitPrice: pkg.price,
-          quantity,
-          target,
-          requiresPlayerId: product.requiresPlayerId,
-        },
-      ],
-      finalTotal: total,
-      paymentMethod: useBalance ? 'balance' : 'card',
-    });
+  const handleInstantBuy = (product,pkg,quantity,target) => {
+    handleAddToCart(product,pkg,quantity,target);setCartOpen(true);
+  };
+  const handlePay = async id => {
+    if(paymentBusy)return;
+    setPaymentBusy(true);
+    try{const data=await requestStore('payment-start',{id,token:getCustomerToken()},30000);window.location.assign(data.url);}
+    catch(e){notify(e.message);}finally{setPaymentBusy(false);}
   };
 
   const handleUpdateQty = (cartKey, nextQty) => {
@@ -265,6 +257,7 @@ export default function App() {
       </main>
 
       <Footer
+        paymentOptions={paymentOptions}
         onOpenInfo={(sec) => setInfoSection(sec)}
         onSelectCategory={(cat) => {
           setSelectedCategory(cat);
@@ -295,6 +288,7 @@ export default function App() {
 
       {cartOpen && (
         <CartDrawer
+          paymentOptions={paymentOptions}
           cart={cart}
           currency={currency}
           balance={balance}
@@ -311,6 +305,9 @@ export default function App() {
 
       {walletTab && (
         <WalletOrdersModal
+          paymentOptions={paymentOptions}
+          paymentBusy={paymentBusy}
+          onPay={handlePay}
           initialTab={walletTab}
           currency={currency}
           balance={balance}
