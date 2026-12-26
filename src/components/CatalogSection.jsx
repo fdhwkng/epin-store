@@ -29,7 +29,7 @@ export default function CatalogSection({
           <div>
             <h2 className="section-title">Populyar oyunlar və servislər</h2>
             <p className="section-subtitle">
-              Rəsmi oyun kodları, abunəliklər və proqram lisenziyaları — 7/24 avtomatik çatdırılma
+              Rəsmi oyun kodları, abunəliklər və proqram lisenziyaları — ödəniş təsdiqindən sonra çatdırılma
             </p>
           </div>
         </div>

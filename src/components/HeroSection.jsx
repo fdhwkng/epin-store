@@ -30,11 +30,11 @@ export default function HeroSection({ currency, onOpenProduct }) {
                 Rəsmi E-Pin & Rəqəmsal Məhsul Platforması
               </span>
               <h1 className="hero-title">
-                Oyun valyutası, rəqəmsal kodlar və abunəliklər ani çatdırılma ilə
+                Oyun valyutası, rəqəmsal kodlar və abunəliklər
               </h1>
               <p className="hero-subtitle">
                 PUBG Mobile UC, Free Fire almaz, Valorant VP, Steam kartları və Premium abunəlikləri
-                şifrəsiz, 3D Secure təhlükəsiz ödənişlə saniyələr içində əldə edin.
+                seçin və ödənişi WhatsApp vasitəsilə razılaşdırın.
               </p>
 
               <div className="hero-cta-row">
@@ -50,16 +50,16 @@ export default function HeroSection({ currency, onOpenProduct }) {
 
             <div className="hero-stats">
               <div>
-                <div className="hero-stat-value mono">&lt; 25 san</div>
-                <div className="hero-stat-label">Avtomatik çatdırılma</div>
+                <div className="hero-stat-value mono">E-Pin</div>
+                <div className="hero-stat-label">Təsdiqdən sonra çatdırılma</div>
               </div>
               <div>
                 <div className="hero-stat-value mono">16+ Servis</div>
                 <div className="hero-stat-label">Rəsmi oyun və abunəlik</div>
               </div>
               <div>
-                <div className="hero-stat-value mono">4.9 / 5.0</div>
-                <div className="hero-stat-label">Təsdiqlənmiş müştəri rəyi</div>
+                <div className="hero-stat-value mono">WhatsApp</div>
+                <div className="hero-stat-label">Ödəniş və dəstək</div>
               </div>
             </div>
           </div>

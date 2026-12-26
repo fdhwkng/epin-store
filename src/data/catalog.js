@@ -496,7 +496,7 @@ export const REVIEWS = [
 export const FAQS = [
   {
     q: 'Aldığım e-pin və ya UC nə qədər müddətə çatdırılır?',
-    a: 'Sistemimiz tam avtomatlaşdırılıb. E-pin kodları ödəniş təsdiqlənən kimi həm ekranda, həm də "Sifarişlərim" bölməsində görünür. ID ilə yüklənən oyun valyutaları adətən 10–30 saniyə ərzində hesabınıza köçürülür.',
+    a: 'Ödəniş admin tərəfindən təsdiqləndikdən sonra mövcud e-pin kodları avtomatik ayrılır və "Sifarişlərim" bölməsində göstərilir. Digər məhsulların çatdırılma vaxtı mövcudluqdan asılıdır.',
   },
   {
     q: 'PUBG Mobile və Free Fire üçün hesab şifrəsi tələb olunur?',
@@ -504,7 +504,7 @@ export const FAQS = [
   },
   {
     q: 'Hansı ödəniş üsulları ilə ödəniş edə bilərəm?',
-    a: 'Azərbaycan banklarının bütün Visa/Mastercard kartları (3D Secure ilə), BirBank, m10 və ya saytdaxili PinAz balansınızla 7/24 ödəniş edə bilərsiniz.',
+    a: 'Sifarişi yaratdıqdan sonra WhatsApp vasitəsilə ödəniş məlumatını göndərin. Köçürmə admin tərəfindən təsdiqləndikdən sonra çatdırılma başlayır.',
   },
   {
     q: 'Endirim promokodu necə istifadə olunur?',

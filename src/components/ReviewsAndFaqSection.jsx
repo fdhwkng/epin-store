@@ -5,18 +5,18 @@ import { FAQS, REVIEWS } from '../data/catalog';
 const PILLARS = [
   {
     icon: Zap,
-    title: '7/24 Sürətli Çatdırılma',
-    desc: 'Aldığınız məhsul saniyələr içində hesabınıza yüklənir və ya ekranda açılır.',
+    title: 'Rəqəmsal Çatdırılma',
+    desc: 'Ödəniş təsdiqləndikdən və məhsul hazır olduqdan sonra kod Sifarişlərim bölməsində görünür.',
   },
   {
     icon: CreditCard,
     title: 'Təhlükəsiz Ödəniş',
-    desc: '3D Secure standartı, BirBank, m10 və bütün bank kartları ilə tam qorunan əməliyyat.',
+    desc: 'WhatsApp vasitəsilə ödəniş məlumatı alınır və daxil olan köçürmə admin tərəfindən yoxlanılır.',
   },
   {
     icon: Award,
     title: 'Sərfəli Qiymət',
-    desc: 'Rəsmi distribütor təchizatı sayəsində bazara uyğun əlçatan rəqəmsal məhsullar.',
+    desc: 'Məhsulların qiymətini və paketini sifarişdən əvvəl müqayisə edin.',
   },
   {
     icon: Headphones,

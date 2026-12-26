@@ -60,11 +60,11 @@ export default function Navbar({
           <div className="utility-trust">
             <span className="utility-trust-item">
               <Zap size={13} />
-              7/24 Ani Çatdırılma
+              Sifarişin izlənməsi
             </span>
             <span className="utility-trust-item">
               <ShieldCheck size={13} />
-              3D Secure Rəsmi Ödəniş
+              WhatsApp ödənişi
             </span>
           </div>
 

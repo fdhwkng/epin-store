@@ -6,7 +6,7 @@ const INFO_CONTENT = {
     title: 'PinAz Haqqında',
     body: [
       'PinAz — Azərbaycanda oyun valyutaları, rəqəmsal hədiyyə kartları, proqram lisenziyaları və abunəliklərin 7/24 sürətli satışını həyata keçirən müasir platformadır.',
-      'Bütün məhsullar rəsmi təchizat zənciri vasitəsilə təqdim olunur və ödənişdən dərhal sonra avtomatik sistemlə çatdırılır.',
+      'Çatdırılma ödənişin təsdiqindən və məhsulun mövcudluğundan asılıdır.',
     ],
   },
   terms: {
@@ -26,7 +26,7 @@ const INFO_CONTENT = {
   privacy: {
     title: 'Məxfilik siyasəti',
     body: [
-      'Ödəniş əməliyyatları 3D Secure və SSL şifrələmə standartları ilə qorunur. Kart məlumatları serverlərimizdə saxlanılmır.',
+      'Sifariş məlumatları HTTPS bağlantısı ilə ötürülür. WhatsApp vasitəsilə razılaşdırılan köçürmələr admin tərəfindən yoxlanılır.',
       'Müştəri məlumatları yalnız sifarişin çatdırılması və dəstək xidməti məqsədilə istifadə olunur.',
     ],
   },
