@@ -3,7 +3,6 @@ import { Check, Minus, Plus, ShieldCheck, ShoppingBag, Tag, Trash2, X } from 'lu
 import { formatPrice } from '../data/catalog';
 
 const PAYMENT_METHODS = [
-  { id: 'balance', label: 'PinAz Balans' },
   { id: 'card', label: 'Visa / Mastercard' },
   { id: 'birbank', label: 'BirBank' },
   { id: 'm10', label: 'm10' },
@@ -177,6 +176,7 @@ export default function CartDrawer({
             )}
 
             <div>
+              <p style={{color:"var(--text-secondary)",fontSize:12}}>Hazırda onlayn ödəniş aktiv deyil. Sifarişiniz ödəniş gözləyən kimi qeydə alınacaq.</p>
               <div className="form-label" style={{ marginBottom: 6 }}>
                 <span>Ödəniş üsulu</span>
                 {paymentMethod === 'balance' && (
@@ -221,14 +221,14 @@ export default function CartDrawer({
                 </div>
               )}
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 17, fontWeight: 800 }}>
-                <span>Ödəniləcək məbləğ</span>
+                <span>Sifariş məbləği</span>
                 <span className="mono">{formatPrice(finalTotal, currency)}</span>
               </div>
             </div>
 
             <button type="button" id="checkout-confirm-btn" className="btn-primary" onClick={handleConfirm}>
               <ShieldCheck size={17} />
-              Ödənişi tamamla
+              Sifariş göndər
               <Check size={16} />
             </button>
           </div>

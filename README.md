@@ -23,3 +23,7 @@ npm run dev
 ```bash
 npm run build
 ```
+
+## Admin panel
+
+`/admin` ünvanında parolla qorunan idarəetmə: məhsullar, paket qiymətləri, stoklar, xidmət qiymətləri, sifarişlər və əl ilə çatdırılma. Məlumatlar Postgres-də saxlanılır. Vercel mühit dəyişənləri: PINAZ_DATABASE_URL, PINAZ_ADMIN_PASSWORD, PINAZ_SESSION_SECRET. Schema: db/schema.sql. Sifarişlər ödəniş gözləyən kimi qeydə alınır; real ödəniş və təchizatçı API-si ayrıca qoşulmalıdır. Balans artırılması hazırda aktiv deyil. Stok əl ilə izlənir.

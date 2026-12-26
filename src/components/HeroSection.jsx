@@ -16,7 +16,7 @@ export default function HeroSection({ currency, onOpenProduct }) {
 
   const handleSpotlightAction = () => {
     const found = PRODUCTS.find((p) => p.id === current.id) || PRODUCTS[0];
-    onOpenProduct(found);
+    if (found) onOpenProduct(found);
   };
 
   return (

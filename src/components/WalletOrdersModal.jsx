@@ -94,7 +94,7 @@ export default function WalletOrdersModal({
                   </div>
                 </div>
                 <span style={{ fontSize: 13, color: 'var(--text-secondary)', maxWidth: '34ch' }}>
-                  Balansla ödənişlərdə komissiya tutulmur və sifarişlər bir kliklə təsdiqlənir.
+                  Balans artırma xidməti ödəniş inteqrasiyası tamamlandıqdan sonra aktiv olacaq.
                 </span>
               </div>
 
@@ -138,7 +138,7 @@ export default function WalletOrdersModal({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               {orders.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: 28, color: 'var(--text-secondary)' }}>
-                  Hələ tamamlanmış sifarişiniz yoxdur. Məhsul aldıqdan sonra kodlar və çek burada
+                  Hələ sifarişiniz yoxdur. Sifariş etdikdən sonra status və kodlar burada
                   görünəcək.
                 </div>
               ) : (
@@ -173,13 +173,14 @@ export default function WalletOrdersModal({
                         </span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <span className="quick-badge">Tamamlandı</span>
+                        <span className="quick-badge">{{pending:'Ödəniş gözlənilir',processing:'İşlənir',completed:'Tamamlandı',cancelled:'Ləğv edildi'}[order.status]||'Gözləyir'}</span>
                         <span className="mono" style={{ fontWeight: 800 }}>
                           {formatPrice(order.total, currency)}
                         </span>
                       </div>
                     </div>
 
+                    {order.note && <p style={{ margin: 0, color: "var(--text-secondary)" }}>{order.note}</p>}
                     {order.items.map((item, idx) => (
                       <div
                         key={idx}

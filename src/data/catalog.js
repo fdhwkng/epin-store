@@ -511,3 +511,20 @@ export const FAQS = [
     a: 'Məhsulları səbətə əlavə etdikdən sonra səbət bölməsində promokod xanasına məsələn PINAZ10 kodunu yazaraq 10% əlavə endirim qazana bilərsiniz.',
   },
 ];
+
+export function applyLiveCatalog(data) {
+  if (!Array.isArray(data?.products) || !Array.isArray(data?.services)) return;
+  PRODUCTS.splice(0, PRODUCTS.length, ...data.products);
+  SOCIAL_SERVICES.splice(0,SOCIAL_SERVICES.length,...data.services);
+  for (const category of CATEGORIES) category.count = PRODUCTS.filter(p=>category.id==='all'||p.category===category.id).length;
+  const quick = QUICK_BUY_ITEMS.flatMap(i => {
+    const p=PRODUCTS.find(p=>p.id===i.productId), k=p?.packages.find(k=>k.id===i.packageId);
+    return k && (k.stock==null||k.stock>0) ? [{...i,title:k.label,price:k.price}] : [];
+  });
+  QUICK_BUY_ITEMS.splice(0,QUICK_BUY_ITEMS.length,...quick);
+  const hero=HERO_SLIDES.filter(h=>h.id==='subscriptions-hub'||PRODUCTS.some(p=>p.id===h.id)).map(h=>{
+    const p=PRODUCTS.find(p=>p.id===h.id);
+    return p?{...h,title:p.name,image:p.image,startPrice:Math.min(...p.packages.map(k=>k.price))}:h;
+  });
+  HERO_SLIDES.splice(0,HERO_SLIDES.length,...hero);
+}

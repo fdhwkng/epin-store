@@ -29,11 +29,11 @@ export default function ProductModal({
       return;
     }
     setError('');
-    const suffix = playerId.trim().slice(-3).toUpperCase();
-    setVerifiedName(`AzPlayer_${suffix}`);
+    setVerifiedName(playerId.trim());
   };
 
   const validateAndBuild = () => {
+    if (selectedPkg.stock != null && selectedPkg.stock < quantity) { setError('Bu paket üzrə kifayət qədər stok yoxdur.'); return false; }
     if (product.requiresPlayerId && !playerId.trim()) {
       setError(`Zəhmət olmasa "${product.playerIdLabel}" sahəsini doldurun.`);
       return false;
@@ -121,7 +121,7 @@ export default function ProductModal({
                     >
                       <div className="pkg-top-row">
                         <span className="pkg-label">{pkg.label}</span>
-                        {pkg.bonus && <span className="pkg-bonus">{pkg.bonus}</span>}
+                        {pkg.stock === 0 ? <span className="pkg-bonus">Stok bitib</span> : pkg.bonus && <span className="pkg-bonus">{pkg.bonus}</span>}
                       </div>
                       <div className="pkg-price-row">
                         <span className="pkg-price mono">{formatPrice(pkg.price, currency)}</span>
@@ -153,13 +153,13 @@ export default function ProductModal({
                       }}
                     />
                     <button type="button" className="btn-verify" onClick={handleVerifyId}>
-                      ID Yoxla
+                      Formatı yoxla
                     </button>
                   </div>
                   {verifiedName && (
                     <div className="verify-result">
                       <CheckCircle2 size={15} />
-                      Hesab təsdiqləndi: <strong className="mono">{verifiedName}</strong>
+                      ID formatı qəbul edildi: <strong className="mono">{verifiedName}</strong>
                     </div>
                   )}
                 </div>

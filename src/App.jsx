@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
@@ -12,6 +12,8 @@ import SearchModal from './components/SearchModal';
 import CartDrawer from './components/CartDrawer';
 import WalletOrdersModal from './components/WalletOrdersModal';
 import InfoModal from './components/InfoModal';
+import { PRODUCTS } from './data/catalog.js';
+import { getCustomerToken, requestStore } from './storeApi.js';
 
 const STORAGE_KEYS = {
   theme: 'pinaz_theme',
@@ -31,19 +33,12 @@ const readStorage = (key, fallback) => {
   }
 };
 
-const generatePinCode = (prefix = 'PIN') => {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const block = () =>
-    Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-  return `${prefix}-${block()}-${block()}-${block()}`;
-};
-
 export default function App() {
   const [theme, setTheme] = useState(() => readStorage(STORAGE_KEYS.theme, 'dark'));
   const [currency, setCurrency] = useState(() => readStorage(STORAGE_KEYS.currency, 'AZN'));
-  const [balance, setBalance] = useState(() => readStorage(STORAGE_KEYS.balance, 25));
+  const [balance] = useState(0);
   const [cart, setCart] = useState(() => readStorage(STORAGE_KEYS.cart, []));
-  const [orders, setOrders] = useState(() => readStorage(STORAGE_KEYS.orders, []));
+  const [orders, setOrders] = useState(() => []);
   const [favorites, setFavorites] = useState(() =>
     readStorage(STORAGE_KEYS.favorites, ['pubg-mobile-uc', 'valorant-vp'])
   );
@@ -55,6 +50,13 @@ export default function App() {
   const [walletTab, setWalletTab] = useState(null);
   const [infoSection, setInfoSection] = useState(null);
   const [toasts, setToasts] = useState([]);
+  const submitting = useRef(false);
+  useEffect(() => {
+    const refresh = () => requestStore('my-orders', { token: getCustomerToken() }).then(data => setOrders(data.orders)).catch(() => {});
+    refresh();
+    const timer = setInterval(refresh, 20000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -122,6 +124,7 @@ export default function App() {
         {
           cartKey,
           productId: product.id,
+          packageId: pkg.id,
           title: product.name,
           subtitle: pkg.label,
           unitPrice: pkg.price,
@@ -141,6 +144,7 @@ export default function App() {
       {
         cartKey: `${cartKey}_${Date.now()}`,
         productId: service.id,
+        serviceQuantity: quantity,
         title: service.name,
         subtitle: `${quantity.toLocaleString()} ədəd`,
         unitPrice: totalPriceAzn,
@@ -153,60 +157,31 @@ export default function App() {
     setCartOpen(true);
   };
 
-  const createCompletedOrder = ({ items, finalTotal, paymentMethod }) => {
-    const paymentLabels = {
-      balance: 'PinAz Balans',
-      card: 'Visa / Mastercard',
-      birbank: 'BirBank',
-      m10: 'm10',
-    };
-
-    if (paymentMethod === 'balance') {
-      setBalance((prev) => Math.max(0, Number((prev - finalTotal).toFixed(2))));
-    }
-
-    const orderItemsWithPins = items.map((item) => {
-      const pins = [];
-      for (let i = 0; i < item.quantity; i += 1) {
-        if (item.requiresPlayerId && item.target) {
-          pins.push(`YÜKLƏNDİ → ${item.target}`);
-        } else {
-          const prefix = item.title.slice(0, 4).toUpperCase().replace(/[^A-Z]/g, 'P');
-          pins.push(generatePinCode(prefix || 'EPIN'));
-        }
-      }
-      return { ...item, pins };
-    });
-
-    const newOrder = {
-      id: `#PIN-${Math.floor(100000 + Math.random() * 900000)}`,
-      date: new Date().toLocaleString('az-AZ', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-      total: finalTotal,
-      paymentLabel: paymentLabels[paymentMethod] || 'Kart',
-      items: orderItemsWithPins,
-    };
-
-    setOrders((prev) => [newOrder, ...prev]);
-    setCart([]);
-    setCartOpen(false);
-    setWalletTab('orders');
-    notify(`Sifariş tamamlandı! ${newOrder.id} təhvil verildi.`);
+  const createCompletedOrder = async ({ items, paymentMethod, promoCode }) => {
+    if (submitting.current) return;
+    submitting.current = true;
+    try {
+      const sanitized = items.map(i => ({...i, packageId: i.packageId || PRODUCTS.find(p=>p.id===i.productId)?.packages.find(k=>k.label===i.subtitle)?.id, serviceQuantity: i.serviceQuantity || (i.productId?.includes('-') ? Number(String(i.subtitle).replace(/[^0-9]/g,'')) : undefined)}));
+      const newOrder = await requestStore('orders', { token: getCustomerToken(), items: sanitized, paymentMethod, promoCode });
+      setOrders(prev => [newOrder, ...prev.filter(o=>o.id!==newOrder.id)]);
+      setCart([]);
+      setCartOpen(false);
+      setWalletTab('orders');
+      notify('Sifariş qeydə alındı! '+newOrder.id+' · Ödəniş gözlənilir.');
+    } catch(e) {
+      notify(e.message || 'Sifariş alınmadı. Yenidən yoxlayın.');
+    } finally { submitting.current = false; }
   };
 
   const handleInstantBuy = (product, pkg, quantity, target) => {
     const total = pkg.price * quantity;
-    const useBalance = balance >= total;
+    const useBalance = false;
     createCompletedOrder({
       items: [
         {
           cartKey: `${product.id}_${pkg.id}`,
           productId: product.id,
+          packageId: pkg.id,
           title: product.name,
           subtitle: pkg.label,
           unitPrice: pkg.price,
@@ -234,9 +209,8 @@ export default function App() {
     setCart((prev) => prev.filter((item) => item.cartKey !== cartKey));
   };
 
-  const handleTopUp = (amountAzn) => {
-    setBalance((prev) => Number((prev + amountAzn).toFixed(2)));
-    notify(`Balansınıza +${amountAzn.toFixed(2)} ₼ əlavə edildi`);
+  const handleTopUp = () => {
+    notify('Balans artırma üçün ödəniş sistemi hələ aktiv deyil.');
   };
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
