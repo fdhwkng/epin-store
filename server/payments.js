@@ -99,14 +99,14 @@ async function fulfillSupplier(item,mapping,id,n,totalRatio){
     const info=await king('/products/'+mapping.productId+'?quantity='+item.quantity+'&lang=az');
     if(info.available===false)throw err('Təchizatçıda məhsul mövcud deyil',409);
     if(item.requiresPlayerId&&info.kind!=='topup'||!item.requiresPlayerId&&info.kind!=='epin')throw err('Təchizatçı məhsul növü uyğun deyil');
-    const required=Array.isArray(info.fields)?info.fields.map(f=>typeof f==='string'?f:f.name||f.key).filter(Boolean):[];
+    const required=Array.isArray(info.fields)?info.fields.map(f=>typeof f==='string'?f:f.field_name||f.name||f.key).filter(Boolean):[];
     const fields={};
     if(item.requiresPlayerId){
       if(required.length!==1||required[0]!==mapping.targetField||!item.target)throw err('Təchizatçı sahələri əl ilə yoxlanmalıdır');
       fields[mapping.targetField]=item.target;
     }else if(required.length)throw err('Kod məhsulu əlavə sahələr tələb edir');
     const maxTotal=Math.floor(Math.min(mapping.maxUnitCost*item.quantity,item.unitPrice*item.quantity*totalRatio)*100)/100;
-    if(maxTotal<=0||Number(info.quote?.total)>maxTotal)throw err('Təchizatçı qiyməti limitdən artıqdır');
+    if(maxTotal<=0||!Number.isFinite(Number(info.quote?.total))||Number(info.quote?.total)<=0||Number(info.quote?.total)>maxTotal)throw err('Təchizatçı qiyməti limitdən artıqdır');
     result=await king('/orders',{reference:id.replace(/^#/,'')+'-'+n,product_id:mapping.productId,quantity:item.quantity,fields,max_total:maxTotal});
   }
   item.supplierNumber=String(result.number||item.supplierNumber||'');
